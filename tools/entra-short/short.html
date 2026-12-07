@@ -9,6 +9,7 @@ const C = window.CUES;
 const W = 1080, H = 1920, cv = document.getElementById('c'), x = cv.getContext('2d');
 const NAVY = '#1E222D', GREEN = '#09D34C', MINT = '#DBFDE6', MUTED = '#5F6878', BLUE = '#3B82F6';
 const logo = new Image(); logo.src = window.LOGO;
+const endImg = new Image(); if (window.END) endImg.src = window.END;
 const FONT = (w, s) => `${w} ${s}px Roboto`;
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const eo = t => 1 - Math.pow(1 - cl(t), 3);
@@ -106,7 +107,7 @@ function s2(t, out) { // what do you check first
 function s3(t, out) { // what it can read
   slam('What it can', W / 2, 740, 110, C.l3, t, { out, w: 700, col: MUTED });
   const hit = C.l3read; if (t >= hit) {
-    slant(80, 880, 920, 330, (t - hit) / 0.18);
+    slant(64, 880, 900, 330, (t - hit) / 0.18);
     slam('READ.', W / 2 - 10, 1050, 260, hit, t, { out, col: '#fff', from: 2.2, dur: .22 });
   }
   rise('Read or write?', W / 2, 1420, 52, hit + 0.35, t, { out, w: 500, col: MUTED, align: 'center' });
@@ -141,7 +142,7 @@ function s5(t, out) {
 function s6(t, out) { // all four, read-only
   slam('All four', W / 2, 780, 170, C.l6, t, { out });
   const hit = C.l6ro; if (t >= hit) {
-    slant(90, 900, 900, 280, (t - hit) / 0.16);
+    slant(64, 900, 916, 280, (t - hit) / 0.16);
     slam('READ-ONLY.', W / 2 - 4, 1042, 150, hit, t, { out, col: '#fff', from: 2.4, dur: .2 });
   }
   rise('Every one of them.', W / 2, 1380, 56, hit + 0.4, t, { out, w: 500, col: MUTED, align: 'center' });
@@ -151,8 +152,8 @@ function s7(t, out) { // can't change, can't open
   const up = eo((t - C.l7b + 0.2) / 0.4); // head line moves up when the list starts
   const hy = lerp(900, 540, up);
   slam('Can’t change', W / 2, hy, 128, C.l7, t, { out });
-  slam('anything.', W / 2, hy + 150, 150, C.l7 + 0.55, t, { out, col: GREEN, pulse: 1 });
-  rise('in Microsoft 365', W / 2, hy + 290, 52, C.l7 + 1.4, t, { out, w: 500, col: MUTED, align: 'center' });
+  slam('anything', W / 2, hy + 150, 150, C.l7 + 0.55, t, { out, col: GREEN, pulse: 1 });
+  rise('in Microsoft 365.', W / 2, hy + 290, 52, C.l7 + 1.4, t, { out, w: 500, col: MUTED, align: 'center' });
   if (t >= C.l7b) {
     rise('Can’t open anyone’s', W / 2, 970, 56, C.l7b, t, { out, w: 700, align: 'center' });
     const items = [['email', C.w_email], ['files', C.w_files], ['calendar', C.w_cal], ['Teams chats', C.w_teams]];
@@ -190,6 +191,7 @@ function s8(t, out) { // revoke
   }
 }
 function s9(t) { // end card
+  if (window.END && endImg.complete) { const p = eo((t - C.l9) / 0.45); x.save(); x.globalAlpha = cl(p * 1.5); const sc = lerp(1.04, 1, p); x.translate(W / 2, H / 2); x.scale(sc, sc); x.drawImage(endImg, -W / 2, -H / 2, W, H); x.restore(); return; }
   const p = eb((t - C.l9) / 0.5);
   if (logo.complete && t >= C.l9) {
     const lw = 640 * lerp(0.6, 1, p), lh = lw * logo.height / logo.width; x.save(); x.globalAlpha = cl(p * 2); x.drawImage(logo, (W - lw) / 2, 770 - lh / 2, lw, lh); x.restore();
@@ -219,5 +221,5 @@ window.draw = function (t) {
   // brand logo top-left, except on end card
   if (logo.complete && t < C.l9 - 0.1) { const lw = 230, lh = lw * logo.height / logo.width; x.globalAlpha = 0.9; x.drawImage(logo, 80, 150, lw, lh); x.globalAlpha = 1; }
 };
-window.ready = document.fonts.load('900 100px Roboto').then(() => document.fonts.load('500 40px Roboto')).then(() => new Promise(r => logo.complete ? r() : (logo.onload = r)));
+window.ready = new Promise(r => (!window.END || endImg.complete) ? r() : (endImg.onload = r)).then(() => document.fonts.load('900 100px Roboto')).then(() => document.fonts.load('500 40px Roboto')).then(() => new Promise(r => logo.complete ? r() : (logo.onload = r)));
 </script></body></html>
