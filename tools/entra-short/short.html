@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#fff}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// OneDirectory, Entra campaign Short S1: "Four permissions. All read-only." 1080x1920, every element a function of time T.
+// Cue times come from the Juniper v4 take (silence detection), injected as window.CUES.
+const C = window.CUES;
+const W = 1080, H = 1920, cv = document.getElementById('c'), x = cv.getContext('2d');
+const NAVY = '#1E222D', GREEN = '#09D34C', MINT = '#DBFDE6', MUTED = '#5F6878', BLUE = '#3B82F6';
+const logo = new Image(); logo.src = window.LOGO;
+const FONT = (w, s) => `${w} ${s}px Roboto`;
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const eo = t => 1 - Math.pow(1 - cl(t), 3);
+const eb = t => { t = cl(t); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// ---------- helpers ----------
+function bg(t) {
+  const g = x.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#F3FFF7'); g.addColorStop(0.5, '#FFFFFF'); g.addColorStop(1, '#EEF5FF');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // soft drifting glows
+  const glow = (cx, cy, r, col) => { const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = rg; x.fillRect(0, 0, W, H); };
+  glow(180 + 60 * Math.sin(t * .4), 300 + 40 * Math.cos(t * .3), 700, 'rgba(9,211,76,0.16)');
+  glow(900 + 50 * Math.cos(t * .35), 1650 + 50 * Math.sin(t * .4), 800, 'rgba(59,130,246,0.13)');
+  // drifting dot grid
+  x.fillStyle = 'rgba(30,34,45,0.07)';
+  const off = (t * 12) % 60;
+  for (let gx = 30; gx < W; gx += 60) for (let gy = -60 + off; gy < H; gy += 60) { x.beginPath(); x.arc(gx, gy, 2.2, 0, 7); x.fill(); }
+}
+// word that slams in: scale from big + blur, settles with overshoot
+function slam(s, cx, cy, size, t0, t, o = {}) {
+  const p = (t - t0) / (o.dur || 0.28); if (p < 0) return 0;
+  const out = o.out != null ? cl((o.out - t) / 0.16) : 1; if (out <= 0) return 0;
+  const k = eb(p), sc = lerp(o.from || 1.6, 1, k) * (o.pulse ? 1 + 0.04 * Math.exp(-(t - t0) * 6) : 1);
+  x.save(); x.globalAlpha = cl(p * 2.5) * out; x.translate(cx, cy + (o.dy || 0) * (1 - eo(p))); x.scale(sc, sc);
+  if (p < 1) x.filter = `blur(${(1 - eo(p)) * 10}px)`;
+  x.font = FONT(o.w || 900, size); x.textAlign = o.align || 'center'; x.textBaseline = 'middle'; x.fillStyle = o.col || NAVY;
+  if (o.track) x.letterSpacing = o.track + 'px';
+  x.fillText(s, 0, 0); x.restore(); return 1;
+}
+// line that rises in from below a mask
+function rise(s, xx, yy, size, t0, t, o = {}) {
+  const p = eo((t - t0) / (o.dur || 0.35)); if (t < t0) return;
+  const out = o.out != null ? cl((o.out - t) / 0.16) : 1; if (out <= 0) return;
+  x.save(); x.globalAlpha = p * out; x.font = FONT(o.w || 700, size); x.textAlign = o.align || 'left'; x.textBaseline = 'alphabetic';
+  x.fillStyle = o.col || NAVY; x.fillText(s, xx, yy + (1 - p) * size * 0.6); x.restore();
+}
+function rrect(X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+function card(X, Y, w, h, a = 1, fill = '#fff') {
+  x.save(); x.globalAlpha = a; x.shadowColor = 'rgba(30,34,45,0.14)'; x.shadowBlur = 50; x.shadowOffsetY = 18;
+  rrect(X, Y, w, h, 34); x.fillStyle = fill; x.fill(); x.shadowColor = 'transparent';
+  x.lineWidth = 2; x.strokeStyle = 'rgba(30,34,45,0.07)'; x.stroke(); x.restore();
+}
+function tick(cx, cy, s, p, col = GREEN, lw = 14) {
+  p = cl(p); if (p <= 0) return; const a = [cx - s * .5, cy], b = [cx - s * .14, cy + s * .36], c = [cx + s * .56, cy - s * .4];
+  x.save(); x.strokeStyle = col; x.lineWidth = lw; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(...a);
+  const p1 = cl(p * 2), p2 = cl(p * 2 - 1);
+  x.lineTo(lerp(a[0], b[0], p1), lerp(a[1], b[1], p1)); if (p2 > 0) x.lineTo(lerp(b[0], c[0], p2), lerp(b[1], c[1], p2)); x.stroke(); x.restore();
+}
+function cursor(cx, cy, press = 0, a = 1) {
+  x.save(); x.globalAlpha = a; x.translate(cx, cy); const s = 1.7 * (1 - 0.15 * press); x.scale(s, s);
+  x.beginPath(); x.moveTo(0, 0); x.lineTo(0, 34); x.lineTo(9, 26); x.lineTo(15, 40); x.lineTo(21, 37); x.lineTo(15, 24); x.lineTo(27, 24); x.closePath();
+  x.fillStyle = NAVY; x.fill(); x.lineWidth = 2.5; x.strokeStyle = '#fff'; x.stroke(); x.restore();
+}
+function ripple(cx, cy, t0, t) { const p = (t - t0) / 0.5; if (p < 0 || p > 1) return; x.save(); x.globalAlpha = 1 - p; x.strokeStyle = GREEN; x.lineWidth = 6; x.beginPath(); x.arc(cx, cy, 20 + 90 * eo(p), 0, 7); x.stroke(); x.restore(); }
+function slant(X, Y, w, h, p, col = GREEN) { p = eo(p); if (p <= 0) return; const sk = 36, ww = w * p; x.beginPath(); x.moveTo(X + sk, Y); x.lineTo(X + sk + ww, Y); x.lineTo(X + ww, Y + h); x.lineTo(X, Y + h); x.closePath(); x.fillStyle = col; x.fill(); }
+function kicker(s, t0, t, out, y = 330) {
+  const p = eo((t - t0) / 0.3); if (t < t0) return; const o = cl((out - t) / 0.16); x.save(); x.globalAlpha = p * o;
+  x.font = FONT(700, 34); x.letterSpacing = '6px'; const w = x.measureText(s).width + 56; const X = (W - w) / 2;
+  rrect(X, y - 30, w, 60, 30); x.fillStyle = MINT; x.fill(); x.fillStyle = '#067A2D'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, W / 2 + 3, y + 1); x.restore();
+}
+function camPunch(t, hits) { let s = 1; for (const h of hits) if (t >= h) s += 0.045 * Math.exp(-(t - h) * 9); return s; }
+function shake(t, hits) { let dx = 0, dy = 0; for (const h of hits) if (t >= h && t < h + 0.25) { const k = Math.exp(-(t - h) * 18) * 14; dx += Math.sin(t * 190) * k; dy += Math.cos(t * 160) * k; } return [dx, dy]; }
+function flash(t, hits) { for (const h of hits) if (t >= h && t < h + 0.12) { x.fillStyle = `rgba(255,255,255,${0.7 * (1 - (t - h) / 0.12)})`; x.fillRect(0, 0, W, H); } }
+
+// ---------- scenes ----------
+function s1(t, out) { // app request
+  const p = eb((t - 0.1) / 0.5), cy = lerp(1500, 420, p), a = cl((out - t) / .2);
+  if (t > 0.1) {
+    const X = 120, w = 840, h = 330;
+    card(X, cy, w, h, a);
+    x.save(); x.globalAlpha = a;
+    rrect(X + 50, cy + 50, 110, 110, 26); x.fillStyle = NAVY; x.fill();
+    x.fillStyle = '#fff'; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { rrect(X + 72 + i * 25, cy + 72 + j * 25, 16, 16, 4); x.fill(); }
+    x.fillStyle = NAVY; x.font = FONT(800, 48); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillText('New app request', X + 190, cy + 100);
+    x.fillStyle = MUTED; x.font = FONT(500, 34); x.fillText('Wants access for everyone', X + 190, cy + 148);
+    // buttons
+    rrect(X + 50, cy + 215, 360, 80, 40); x.fillStyle = GREEN; x.fill(); x.fillStyle = '#fff'; x.font = FONT(800, 36); x.textAlign = 'center'; x.fillText('Approve', X + 230, cy + 268);
+    rrect(X + 430, cy + 215, 360, 80, 40); x.lineWidth = 3; x.strokeStyle = 'rgba(30,34,45,.2)'; x.stroke(); x.fillStyle = NAVY; x.fillText('Not yet', X + 610, cy + 268);
+    x.restore();
+    // cursor drifts to Approve, then hesitates
+    const cp = eo((t - 0.9) / 1.2); cursor(lerp(900, 330, cp), lerp(1500, cy + 260, cp) + 6 * Math.sin(t * 5) * cl(t - 2.2), 0, a);
+  }
+  slam('Approve', W / 2, 1060, 150, C.l1 + 0.75, t, { out });
+  slam('for the', W / 2, 1220, 92, C.l1b, t, { out, w: 700, col: MUTED });
+  slam('whole tenant?', W / 2, 1350, 120, C.l1b + 0.35, t, { out, col: GREEN, pulse: 1 });
+}
+function s2(t, out) { // what do you check first
+  kicker('BEFORE YOU APPROVE', C.l2, t, out, 440);
+  slam('What do', W / 2, 800, 150, C.l2, t, { out });
+  slam('you check', W / 2, 960, 150, C.l2 + 0.3, t, { out });
+  slam('first?', W / 2, 1150, 230, C.l2 + 0.65, t, { out, col: GREEN, pulse: 1 });
+}
+function s3(t, out) { // what it can read
+  slam('What it can', W / 2, 740, 110, C.l3, t, { out, w: 700, col: MUTED });
+  const hit = C.l3read; if (t >= hit) {
+    slant(80, 880, 920, 330, (t - hit) / 0.18);
+    slam('READ.', W / 2 - 10, 1050, 260, hit, t, { out, col: '#fff', from: 2.2, dur: .22 });
+  }
+  rise('Read or write?', W / 2, 1420, 52, hit + 0.35, t, { out, w: 500, col: MUTED, align: 'center' });
+}
+function s4(t, out) { // four permissions
+  kicker('MICROSOFT GRAPH', C.l4, t, out, 440);
+  rise('OneDirectory asks for', W / 2, 640, 64, C.l4 + 0.1, t, { out, w: 600, align: 'center' });
+  const ct = C.l4four; if (t >= ct - 0.6) {
+    const n = Math.min(4, 1 + Math.floor(cl((t - (ct - 0.6)) / 0.6) * 4));
+    const pulse = 1 + 0.12 * Math.exp(-Math.max(0, t - ct) * 7);
+    x.save(); x.globalAlpha = cl((out - t) / .16); x.translate(W / 2, 1010); x.scale(pulse, pulse); x.font = FONT(900, 560); x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = n === 4 ? GREEN : NAVY; x.fillText(String(n), 0, 20); x.restore();
+  }
+  slam('permissions.', W / 2, 1400, 120, ct + 0.15, t, { out });
+}
+const PERMS = [['User.Read', 'Sign in with Microsoft 365'], ['User.Read.All', 'Profile fields for the directory'], ['Organization.Read.All', 'Your org name and domain'], ['GroupMember.Read.All', 'Groups, for filtering rules']];
+function s5(t, out) {
+  const a = cl((out - t) / .2); const ts = [C.p1, C.p2, C.p3, C.p4];
+  x.save(); x.globalAlpha = a; x.font = FONT(800, 44); x.textAlign = 'left'; x.fillStyle = MUTED; x.letterSpacing = '4px'; x.fillText('4 PERMISSIONS', 100, 410); x.restore();
+  ts.forEach((t0, i) => {
+    if (t < t0 - 0.05) return; const p = eb((t - t0 + 0.05) / 0.32); const Y = 450 + i * 265, X = lerp(1100, 80, p);
+    const active = t < (ts[i + 1] || C.l6) ;
+    card(X, Y, 920, 230, a, active ? '#fff' : '#FBFCFD');
+    x.save(); x.globalAlpha = a;
+    rrect(X + 40, Y + 55, 120, 120, 30); x.fillStyle = MINT; x.fill(); tick(X + 100, Y + 112, 56, (t - t0 - 0.15) / 0.3, GREEN, 12);
+    x.fillStyle = NAVY; x.font = FONT(800, i === 2 || i === 3 ? 58 : 66); x.textAlign = 'left'; x.fillText(PERMS[i][0], X + 195, Y + 112);
+    x.fillStyle = MUTED; x.font = FONT(500, 38); x.fillText(PERMS[i][1], X + 195, Y + 170);
+    if (active) { x.fillStyle = GREEN; rrect(X, Y + 30, 10, 170, 5); x.fill(); }
+    x.restore();
+  });
+}
+function s6(t, out) { // all four, read-only
+  slam('All four', W / 2, 780, 170, C.l6, t, { out });
+  const hit = C.l6ro; if (t >= hit) {
+    slant(90, 900, 900, 280, (t - hit) / 0.16);
+    slam('READ-ONLY.', W / 2 - 4, 1042, 150, hit, t, { out, col: '#fff', from: 2.4, dur: .2 });
+  }
+  rise('Every one of them.', W / 2, 1380, 56, hit + 0.4, t, { out, w: 500, col: MUTED, align: 'center' });
+}
+function s7(t, out) { // can't change, can't open
+  const a = cl((out - t) / .16);
+  const up = eo((t - C.l7b + 0.2) / 0.4); // head line moves up when the list starts
+  const hy = lerp(900, 540, up);
+  slam('Can’t change', W / 2, hy, 128, C.l7, t, { out });
+  slam('anything.', W / 2, hy + 150, 150, C.l7 + 0.55, t, { out, col: GREEN, pulse: 1 });
+  rise('in Microsoft 365', W / 2, hy + 290, 52, C.l7 + 1.4, t, { out, w: 500, col: MUTED, align: 'center' });
+  if (t >= C.l7b) {
+    rise('Can’t open anyone’s', W / 2, 970, 56, C.l7b, t, { out, w: 700, align: 'center' });
+    const items = [['email', C.w_email], ['files', C.w_files], ['calendar', C.w_cal], ['Teams chats', C.w_teams]];
+    items.forEach(([s, t0], i) => {
+      if (t < t0 - .1) return; const Y = 1090 + i * 118; const p = eb((t - t0 + .1) / .3);
+      x.save(); x.globalAlpha = a * cl(p * 2); x.font = FONT(800, 88); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = NAVY;
+      x.translate(W / 2, Y); x.scale(lerp(1.3, 1, p), lerp(1.3, 1, p)); x.fillText(s, 0, 0); const wdt = x.measureText(s).width;
+      const sp = eo((t - t0 - 0.2) / 0.22); if (sp > 0) { x.strokeStyle = GREEN; x.lineWidth = 12; x.lineCap = 'round'; x.beginPath(); x.moveTo(-wdt / 2 - 20, 4); x.lineTo(-wdt / 2 - 20 + (wdt + 40) * sp, 4); x.stroke(); }
+      x.restore();
+    });
+  }
+}
+function s8(t, out) { // revoke
+  const a = cl((out - t) / .16);
+  slam('Change', W / 2, 500, 150, C.l8, t, { out });
+  slam('your mind?', W / 2, 660, 150, C.l8 + 0.3, t, { out, col: GREEN });
+  if (t >= C.l8b - 0.1) {
+    const p = eb((t - C.l8b + 0.1) / 0.4); const Y = lerp(1500, 850, p);
+    card(100, Y, 880, 560, a);
+    x.save(); x.globalAlpha = a; x.textAlign = 'left';
+    x.fillStyle = MUTED; x.font = FONT(700, 32); x.letterSpacing = '3px'; x.fillText('MICROSOFT ENTRA ADMIN CENTER', 150, Y + 90); x.letterSpacing = '0px';
+    const r2 = eo((t - C.w_ent) / 0.3);
+    x.globalAlpha = a * r2; x.fillStyle = NAVY; x.font = FONT(800, 60); x.fillText('Enterprise applications', 150, Y + 190 + (1 - r2) * 30);
+    x.globalAlpha = a; rrect(150, Y + 250, 780, 2, 1); x.fillStyle = 'rgba(30,34,45,.1)'; x.fill();
+    // app row
+    rrect(150, Y + 290, 90, 90, 22); x.fillStyle = MINT; x.fill(); if (logo.complete) { const lw = 70; x.drawImage(logo, 0, 0, logo.height, logo.height, 160, Y + 300, lw, lw); }
+    x.fillStyle = NAVY; x.font = FONT(800, 46); x.fillText('OneDirectory', 265, Y + 335); x.fillStyle = MUTED; x.font = FONT(500, 32); x.fillText('4 permissions, read-only', 265, Y + 375);
+    // revoke button
+    const clk = C.w_rev2, pr = t >= clk && t < clk + 0.18 ? 1 : 0, done = t >= clk + 0.15;
+    rrect(150, Y + 420, 340, 90, 45); x.fillStyle = done ? NAVY : '#fff'; x.fill(); x.lineWidth = 3; x.strokeStyle = NAVY; x.stroke();
+    x.fillStyle = done ? '#fff' : NAVY; x.font = FONT(800, 38); x.textAlign = 'center'; x.fillText(done ? 'Revoked' : 'Revoke', 320, Y + 478);
+    x.restore();
+    const cp = eo((t - C.l8b - 0.5) / 1.0); cursor(lerp(900, 330, cp), lerp(1600, Y + 470, cp), pr, a);
+    ripple(320, Y + 465, clk, t);
+  }
+}
+function s9(t) { // end card
+  const p = eb((t - C.l9) / 0.5);
+  if (logo.complete && t >= C.l9) {
+    const lw = 640 * lerp(0.6, 1, p), lh = lw * logo.height / logo.width; x.save(); x.globalAlpha = cl(p * 2); x.drawImage(logo, (W - lw) / 2, 770 - lh / 2, lw, lh); x.restore();
+  }
+  rise('Employee directory software', W / 2, 930, 50, C.l9 + 0.3, t, { w: 600, col: MUTED, align: 'center' });
+  rise('for Microsoft 365', W / 2, 995, 50, C.l9 + 0.38, t, { w: 600, col: MUTED, align: 'center' });
+  const q = eb((t - C.l9t) / 0.35); if (t >= C.l9t) {
+    x.save(); x.translate(W / 2, 1180); x.scale(lerp(0.4, 1, q), lerp(0.4, 1, q)); x.globalAlpha = cl(q * 2);
+    rrect(-260, -70, 520, 140, 70); x.fillStyle = GREEN; x.fill(); x.fillStyle = '#fff'; x.font = FONT(900, 62); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Try it free', 0, 4); x.restore();
+  }
+  rise('onedirectory.com', W / 2, 1360, 58, C.l9t + 0.3, t, { w: 800, align: 'center' });
+}
+
+const SCENES = [[0, 'l2', s1], ['l2', 'l3', s2], ['l3', 'l4', s3], ['l4', 'p1', s4], ['p1', 'l6', s5], ['l6', 'l7', s6], ['l7', 'l8', s7], ['l8', 'l9', s8], ['l9', 'END', s9]];
+const HITS = () => [C.l3read, C.l4four, C.l6ro, C.w_rev2, C.l9];
+window.draw = function (t) {
+  x.setTransform(1, 0, 0, 1, 0, 0); x.filter = 'none'; x.globalAlpha = 1; x.letterSpacing = '0px';
+  bg(t);
+  const s = camPunch(t, HITS()), [dx, dy] = shake(t, [C.l3read, C.l6ro]);
+  x.translate(W / 2 + dx, H / 2 + dy); x.scale(s, s); x.translate(-W / 2, -H / 2);
+  for (const [a, b, fn] of SCENES) {
+    const ta = typeof a === 'number' ? a : C[a], tb = C[b];
+    if (t >= ta - 0.05 && t < tb) { x.save(); fn(t, tb); x.restore(); }
+  }
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  flash(t, [C.l3read, C.l6ro]);
+  // brand logo top-left, except on end card
+  if (logo.complete && t < C.l9 - 0.1) { const lw = 230, lh = lw * logo.height / logo.width; x.globalAlpha = 0.9; x.drawImage(logo, 80, 150, lw, lh); x.globalAlpha = 1; }
+};
+window.ready = document.fonts.load('900 100px Roboto').then(() => document.fonts.load('500 40px Roboto')).then(() => new Promise(r => logo.complete ? r() : (logo.onload = r)));
+</script></body></html>
