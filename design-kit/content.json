@@ -1,0 +1,157 @@
+{
+  "posts/01-feature": {
+    "layout": "feature",
+    "label": "Product update",
+    "title": [
+      "One org chart",
+      "for each division."
+    ],
+    "image": "org-chart-multiple-charts",
+    "detail": "Give each chart its own starting point and link."
+  },
+  "posts/02-research": {
+    "layout": "metric",
+    "label": "Directory research",
+    "value": "31%",
+    "filled": 31,
+    "title": [
+      "Average profile",
+      "completeness"
+    ],
+    "detail": "Across the Microsoft 365 tenants in OneDirectory’s analysis.",
+    "source": "OneDirectory  /  2026 directory outlook"
+  },
+  "posts/03-customer": {
+    "layout": "quote",
+    "label": "Customer story",
+    "title": [
+      "“OneDirectory has",
+      "saved hours of",
+      "manual labor!”"
+    ],
+    "detail": "Multipli Credit Union",
+    "note": "On maintaining its organization chart",
+    "image": "multipli",
+    "customer_logo": "multipli-logo"
+  },
+  "posts/04-editorial": {
+    "layout": "editorial",
+    "label": "The employee directory",
+    "title": [
+      "Who knows",
+      "who to ask?"
+    ],
+    "detail": "Find the skills and people your next project needs.",
+    "image": "employee-directory-and-org-chart"
+  },
+  "posts/05-office": {
+    "layout": "office",
+    "label": "Office pages",
+    "title": [
+      "Who works",
+      "in Chicago?"
+    ],
+    "detail": "Open the office page to meet the local team.",
+    "image": "employee-directory-offices"
+  },
+  "posts/06-link": {
+    "layout": "link",
+    "label": "Microsoft 365 guide",
+    "title": [
+      "Find the person",
+      "behind the role."
+    ],
+    "detail": "A closer look at employee profiles",
+    "image": "employee-directory-profile"
+  },
+  "carousel/01-cover": {
+    "layout": "cover",
+    "label": "Employee directory field guide",
+    "title": [
+      "Find your people.",
+      "Start with a clue."
+    ],
+    "detail": "Search by skill. Browse by office. Follow the team.",
+    "image": "employee-directory-and-org-chart"
+  },
+  "carousel/02-question": {
+    "layout": "question",
+    "label": "Start with what you know",
+    "title": [
+      "What’s your clue?"
+    ],
+    "items": [
+      "A skill they have",
+      "An office they work in",
+      "A team they report to"
+    ],
+    "images": [
+      "employee-directory-search-entities",
+      "employee-directory-offices",
+      "org-chart-reporting-line"
+    ]
+  },
+  "carousel/03-skill": {
+    "layout": "step",
+    "label": "Search by skill",
+    "title": [
+      "Know the skill?",
+      "Start there."
+    ],
+    "detail": "Search job titles, teams and skills in one place.",
+    "image": "employee-directory-search-entities"
+  },
+  "carousel/04-office": {
+    "layout": "office",
+    "label": "Browse by office",
+    "title": [
+      "Know the city?",
+      "Open its office."
+    ],
+    "detail": "Browse the people who work at that location.",
+    "image": "employee-directory-offices"
+  },
+  "carousel/05-chart": {
+    "layout": "step",
+    "label": "Follow the reporting line",
+    "title": [
+      "Know the team?",
+      "Follow the chart."
+    ],
+    "detail": "Follow reporting lines to see who works together.",
+    "image": "org-chart-reporting-line"
+  },
+  "carousel/06-profile": {
+    "layout": "profile",
+    "label": "Check the profile",
+    "title": [
+      "Found a match?",
+      "Meet the person."
+    ],
+    "detail": "Check their role and skills, then get in touch.",
+    "image": "employee-directory-profile"
+  },
+  "carousel/07-close": {
+    "layout": "close",
+    "label": "Try OneDirectory",
+    "title": [
+      "Who will you",
+      "find first?"
+    ],
+    "detail": "Explore a sample company at onedirectory.com.",
+    "image": "employee-directory-business-units",
+    "action": "Explore the directory"
+  },
+  "backgrounds/01-console": {
+    "layout": "background",
+    "theme": "console"
+  },
+  "backgrounds/02-hero": {
+    "layout": "background",
+    "theme": "hero"
+  },
+  "backgrounds/03-bento": {
+    "layout": "background",
+    "theme": "bento"
+  }
+}
