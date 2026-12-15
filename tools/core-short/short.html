@@ -1,0 +1,85 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas><script>
+// OneDirectory, core campaign WP3: SharePoint employee directory or a standalone app? Style 1 kinetic type. Every element is a function of time t.
+// The intranet page in scenes 2 to 4 is a generic drawing, not a product screenshot. Product screens come from shots/.
+const C = window.CUES, W = 1080, H = 1920, cv = document.getElementById('c'), x = cv.getContext('2d');
+const INK = '#1E222D', MUT = '#6B7280', GREEN = '#09D34C', TILE = '#F6F7F9', LINE = '#EEF0F3';
+const IM = {}; const F = (w, s) => `${w} ${s}px Roboto`;
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const eo = t => 1 - Math.pow(1 - cl(t), 3), eb = t => { t = cl(t); const c = 1.4; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r); };
+function dots(t, a = 1) { x.save(); x.globalAlpha = a; x.fillStyle = '#E3E7EC'; const o = (t * 10) % 54; for (let j = -1; j < 37; j++) for (let i = 0; i < 20; i++) { x.beginPath(); x.arc(27 + i * 54, j * 54 + o, 2.6, 0, 7); x.fill(); } x.restore(); }
+function txt(s, X, Y, size, t0, t, o = {}) {
+  if (t < t0) return; const p = eo((t - t0) / .3), q = o.out ? cl((o.out - t) / .14) : 1; if (q <= 0) return;
+  x.save(); x.globalAlpha = p * q; x.font = F(o.w || 700, size); x.textAlign = o.a || 'left'; x.textBaseline = 'alphabetic'; x.letterSpacing = (o.ls ?? -0.035) * size + 'px';
+  const k = o.slam ? lerp(1.4, 1, eb((t - t0) / .26)) : 1; x.translate(X, Y + (o.slam ? 0 : (1 - p) * size * .5)); x.scale(k, k); x.fillStyle = o.c || INK; x.fillText(s, 0, 0); x.restore();
+}
+function tick(cx, cy, s, p, c, lw) { p = cl(p); if (!p) return; const a = [cx - s * .5, cy], b = [cx - s * .14, cy + s * .36], d = [cx + s * .56, cy - s * .4], p1 = cl(p * 2), p2 = cl(p * 2 - 1);
+  x.save(); x.strokeStyle = c; x.lineWidth = lw; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(...a); x.lineTo(lerp(a[0], b[0], p1), lerp(a[1], b[1], p1)); if (p2) x.lineTo(lerp(b[0], d[0], p2), lerp(b[1], d[1], p2)); x.stroke(); x.restore(); }
+function tile(X, Y, w, h, a = 1, fill = TILE, stroke = LINE) { x.save(); x.globalAlpha = a; x.shadowColor = 'rgba(30,34,45,.12)'; x.shadowBlur = 44; x.shadowOffsetY = 16; rr(X, Y, w, h, 32); x.fillStyle = fill; x.fill(); x.shadowColor = 'transparent'; x.lineWidth = 2; x.strokeStyle = stroke; x.stroke(); x.restore(); }
+function shot(im, sx, sy, sw, sh, X, Y, w, r, a) { const h = w * sh / sw; x.save(); x.globalAlpha = a; rr(X, Y, w, h, r); x.clip(); x.imageSmoothingQuality = 'high'; x.drawImage(im, sx, sy, sw, sh, X, Y, w, h); x.restore(); return h; }
+function block(s, X, Y, size, t0, t, out) { // slanted green block, word swaps inside it
+  if (t < t0) return; const q = out ? cl((out - t) / .1) : 1, p = eb((t - t0) / .24); if (q <= 0) return;
+  x.save(); x.font = F(700, size); x.letterSpacing = -.03 * size + 'px'; const w = x.measureText(s).width + 70, h = size * 1.24;
+  x.globalAlpha = q; x.translate(X, Y); x.beginPath(); const sl = 26, ww = Math.max(0, w * p); x.moveTo(sl, 0); x.lineTo(ww + sl, 0); x.lineTo(ww, h); x.lineTo(0, h); x.closePath(); x.fillStyle = GREEN; x.fill(); x.clip();
+  x.fillStyle = INK; x.textBaseline = 'alphabetic'; x.fillText(s, 40, h * .5 + size * .355 + (1 - eo((t - t0) / .25)) * 60); x.restore();
+}
+// generic intranet page with an A to Z people list (drawing). hot = index of the highlighted row, -1 for none
+const NAMES = [['Abbott, Carla', 'Payroll Lead'], ['Adeyemi, Tunde', 'Site Manager'], ['Baker, Joan', 'Accountant'], ['Bianchi, Luca', 'Engineer'], ['Chen, Amy', 'HR Partner'], ['Costa, Rui', 'Buyer'], ['Dunne, Orla', 'Analyst']];
+function page(t, t0, Y, a, hot) {
+  const p = eb((t - t0) / .45), y = lerp(Y + 420, Y, p), h = 1000; a *= cl(p * 2); tile(72, y, 936, h, a, '#fff', '#D9DEE5'); x.save(); x.globalAlpha = a; rr(72, y, 936, h, 32); x.clip();
+  x.fillStyle = '#EEF0F3'; x.fillRect(72, y, 936, 84); x.fillStyle = '#C6CCD5'; [0, 1, 2].forEach(i => { x.beginPath(); x.arc(118 + i * 34, y + 42, 10, 0, 7); x.fill(); });
+  x.fillStyle = MUT; x.textBaseline = 'middle'; x.font = F(600, 34); x.letterSpacing = '0px'; x.fillText('Company intranet', 246, y + 43);
+  x.fillStyle = INK; x.font = F(700, 50); x.fillText('Staff list, A to Z', 112, y + 150);
+  const scroll = 0; NAMES.forEach((n, i) => { const ry = y + 212 + i * 112 - scroll, r = eo((t - t0 - .25 - i * .07) / .25); if (r <= 0) return; x.globalAlpha = a * r; if (i === hot) { x.fillStyle = '#DBFDE6'; x.fillRect(88, ry, 904, 108); }
+    x.strokeStyle = LINE; x.lineWidth = 2; x.beginPath(); x.moveTo(112, ry); x.lineTo(968, ry); x.stroke(); x.fillStyle = '#D5DAE1'; x.beginPath(); x.arc(152, ry + 54, 32, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(152, ry + 46, 11, 0, 7); x.fill(); x.beginPath(); x.arc(152, ry + 80, 20, Math.PI, 0); x.fill();
+    x.fillStyle = INK; x.font = F(600, 38); x.fillText(n[0], 212, ry + 38); x.fillStyle = MUT; x.font = F(400, 32); x.fillText(n[1], 212, ry + 80); x.textAlign = 'right'; if (i === hot) { x.fillStyle = INK; x.font = F(700, 46); } x.fillText('Ext. ' + (214 + i * 37), 956, ry + 56); x.textAlign = 'left'; });
+  x.restore();
+}
+function s1(t, out) {
+  if (t < C.a2) { txt('SharePoint', 68, 700, 172, 0, Math.max(t, .32), { slam: 1 }); txt('employee', 68, 885, 172, .0, Math.max(t, .32), { slam: 1 }); txt('directory', 68, 1070, 172, .0, Math.max(t, .32), { slam: 1, c: MUT }); } // hard cut, so the first line holds its full 1.5 s
+  if (t >= C.a2) { txt('or a', 68, 720, 120, C.a2, t, { out, c: MUT }); txt('standalone', 64, 925, 196, C.a2 + .1, t, { slam: 1, out }); block('app?', 68, 1000, 196, C.a2 + .5, t, out); }
+}
+function s2(t, out) { txt('Start with what’s', 68, 330, 112, C.b1, t, { out }); txt('already there.', 68, 452, 112, C.b1 + .2, t, { out, c: MUT }); page(t, C.b1 + .3, 560, cl((out - t) / .14), -1); }
+function s3(t, out) { // small line, then the same four words go huge
+  const ws = ['Name.', 'Title.', 'Phone.', 'Email.']; txt(ws.join(' '), 72, 440, 58, C.c1 - .05, t, { out, w: 600, c: MUT, ls: -.02 });
+  ws.forEach((s, i) => txt(s, 64, 700 + i * 250, 250, C.c1 + .25 + i * .5, t, { slam: 1, out, c: i % 2 ? MUT : INK }));
+}
+function s4(t, out) { txt('Fine for finding', 68, 330, 112, C.d1, t, { out }); txt('a phone number.', 68, 452, 112, C.d1 + .2, t, { out }); const q = cl((out - t) / .14); page(t, C.d1 - 1, 560, q, t > C.d2 - .35 ? 4 : -1);
+  if (t > C.d2) { const p = eb((t - C.d2) / .35); x.save(); x.globalAlpha = q; x.fillStyle = GREEN; x.beginPath(); x.arc(690, 1274, 62 * Math.max(0, p), 0, 7); x.fill(); tick(690, 1274, 56, (t - C.d2 - .2) / .35, '#fff', 14); x.restore(); } }
+function s5(t, out) { txt('But your', 68, 660, 178, C.e1, t, { slam: 1, out }); txt('company', 68, 850, 178, C.e1 + .25, t, { slam: 1, out }); txt('isn’t', 68, 1040, 178, C.e1 + .5, t, { slam: 1, out, c: MUT }); block('one list.', 68, 1105, 178, C.e1 + .95, t, out); }
+// They have: the word swaps in the block, and each one stays as a box on the tree that draws itself
+function s6(t, out) {
+  const ws = ['offices', 'regions', 'divisions', 'practice groups'], at = [C.w1, C.w2, C.w3, C.w4], q = cl((out - t) / .14);
+  txt('It has', 68, 400, 178, C.f1, t, { slam: 1, out }); ws.forEach((s, i) => block(s, 68, 470, i === 3 ? 124 : 178, at[i], t, i < 3 ? at[i + 1] : out));
+  const bx = 540, by = 860, p0 = eb((t - C.f1 - .2) / .3); if (p0 > 0) { x.save(); x.globalAlpha = cl(p0 * 2) * q; rr(bx - 190, by - 52, 380, 104, 24); x.fillStyle = INK; x.fill(); x.fillStyle = '#fff'; x.font = F(700, 46); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Your company', bx, by + 2); x.restore(); }
+  ws.forEach((s, i) => { if (t < at[i]) return; const cx = i % 2 ? 786 : 294, cy = i < 2 ? 1130 : 1390, p = eo((t - at[i]) / .35), b = eb((t - at[i] - .25) / .3); x.save(); x.globalAlpha = q; x.strokeStyle = GREEN; x.lineWidth = 6; x.lineCap = 'round';
+    const pts = [[bx, by + 54], [bx, cy], [i % 2 ? cx - 222 : cx + 222, cy]], L1 = pts[1][1] - pts[0][1], L2 = Math.abs(pts[2][0] - pts[1][0]), L = (L1 + L2) * p; x.beginPath(); x.moveTo(...pts[0]); x.lineTo(bx, pts[0][1] + Math.min(L, L1)); if (L > L1) x.lineTo(bx + Math.sign(cx - bx) * (L - L1), cy); x.stroke();
+    if (b > 0) { x.globalAlpha = cl(b * 2) * q; x.translate(cx, cy); x.scale(Math.max(b, .01), Math.max(b, .01)); rr(-222, -80, 444, 160, 28); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 4; x.strokeStyle = GREEN; x.stroke(); x.fillStyle = INK; x.font = F(700, 50); x.textAlign = 'center'; x.textBaseline = 'middle'; x.letterSpacing = '-1px'; x.fillText(s[0].toUpperCase() + s.slice(1), 0, 3); } x.restore(); });
+}
+const card = (t, t0, Y, h, q, fn) => { const p = eb((t - t0) / .45), y = lerp(Y + 500, Y, p), a = cl(p * 2) * q; if (t < t0) return; tile(40, y, 1000, h, a); fn(y, a); };
+function s7(t, out) { const q = cl((out - t) / .14); txt('In OneDirectory,', 72, 310, 62, C.g1, t, { out, w: 600, c: MUT, ls: -.02 }); txt('each one gets', 68, 450, 136, C.g1 + .15, t, { out }); txt('its own page.', 68, 596, 136, C.g2, t, { out, slam: 1 });
+  // region header above, its people below: two crops of the same EMEA page
+  card(t, C.g1 + .5, 690, 816, q, (y, a) => { shot(IM.units, 340, 112, 640, 140, 64, y + 24, 952, 18, a); shot(IM.units, 818, 372, 700, 402, 64, y + 245, 952, 18, a); }); }
+function s8(t, out) { const q = cl((out - t) / .14); txt('Open an office.', 68, 400, 136, C.h1, t, { out, slam: 1 }); txt('See who works there.', 68, 530, 100, C.h2, t, { out, c: MUT });
+  card(t, C.h1 + .3, 640, 920, q, (y, a) => { shot(IM.chi, 400, 418, 468, 121.7, 64, y + 24, 952, 18, a); shot(IM.chi, 404, 587, 330, 212.1, 64, y + 284, 952, 18, a);
+    if (t > C.h2) { const K = 952 / 330, i = Math.min(5, Math.floor((t - C.h2) / .35)), ry = y + 284 + i * 35.35 * K + 5; x.save(); x.globalAlpha = a; x.lineWidth = 6; x.strokeStyle = GREEN; rr(68, ry, 944, 35.35 * K - 8, 14); x.stroke(); x.restore(); } }); }
+// Synced from Entra ID, then one account switched off and its row drops out
+function s9(t, out) { const q = cl((out - t) / .14), two = t >= C.i2;
+  txt('Synced from', 68, 400, 136, C.i1, t, { out: C.i2 }); txt('Microsoft Entra ID.', 68, 545, 108, C.i1 + .2, t, { out: C.i2, c: MUT });
+  txt('Disable an account,', 68, 400, 108, C.i2, t, { out }); txt('and they drop off.', 68, 530, 108, C.i2 + .35, t, { out, c: MUT });
+  const L = ['Adria Taylor', 'Alec Parker', 'Aphrodite Walter', 'Arthur Wilkins'], R = ['Head of Delivery Assurance', 'Associate Partner', 'Senior Manager', 'Partner'], G = 2, off = cl((t - C.i2 - .55) / .22), fade = cl((t - C.i2 - 1) / .2), go = eo((t - C.i2 - 1.2) / .35);
+  const panel = (Y, title, dir) => { const p = eb((t - C.i1 - (dir ? .75 : .3)) / .4); if (p <= 0) return; const a = cl(p * 2) * q; tile(72, Y, 936, 400, a, '#fff'); x.save(); x.globalAlpha = a; x.textBaseline = 'middle'; x.letterSpacing = '0px'; x.font = F(700, 38); x.fillStyle = INK; x.fillText(title, 112, Y + 48);
+    L.forEach((n, i) => { const gone = dir && i === G ? fade : 0, yy = Y + 92 + (i - (dir && i > G ? go : 0)) * 74; x.save(); x.globalAlpha = a * (1 - gone); x.translate(gone * 50, 0); x.strokeStyle = LINE; x.lineWidth = 2; x.beginPath(); x.moveTo(112, yy); x.lineTo(968, yy); x.stroke(); x.fillStyle = !dir && i === G && off > .5 ? '#9CA3AF' : INK; x.font = F(600, 36); x.fillText(n, 112, yy + 38);
+      if (dir) { x.font = F(400, 31); x.fillStyle = MUT; x.textAlign = 'right'; x.fillText(R[i], 968, yy + 39); } else { const on = i === G ? 1 - off : 1; x.fillStyle = on > .5 ? GREEN : '#C6CCD5'; rr(884, yy + 16, 84, 44, 22); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(lerp(906, 946, on), yy + 38, 17, 0, 7); x.fill(); } x.restore(); }); x.restore(); };
+  panel(640, 'Accounts in Entra ID', 0);
+  const lp = eo((t - C.i1 - .6) / .3); if (lp > 0) { x.save(); x.globalAlpha = q; x.strokeStyle = GREEN; x.lineWidth = 7; x.lineCap = 'round'; x.beginPath(); x.moveTo(540, 1048); x.lineTo(540, 1048 + 84 * lp); x.stroke(); if (lp > .9) { x.beginPath(); x.moveTo(520, 1114); x.lineTo(540, 1134); x.lineTo(560, 1114); x.stroke(); } const d = ((t * 1.4) % 1); x.fillStyle = GREEN; x.beginPath(); x.arc(540, 1050 + d * 80 * lp, 11, 0, 7); x.fill(); x.restore(); }
+  panel(1142, 'People in OneDirectory', 1);
+}
+function s10(t) { const p = eo((t - C.j1) / .35); x.save(); x.globalAlpha = p; x.drawImage(IM.end, 0, 0, W, H); x.restore(); }
+const SC = [['a1', 'b1', s1], ['b1', 'c1', s2], ['c1', 'd1', s3], ['d1', 'e1', s4], ['e1', 'f1', s5], ['f1', 'g1', s6], ['g1', 'h1', s7], ['h1', 'i1', s8], ['i1', 'j1', s9], ['j1', 'END', s10]];
+window.draw = t => { x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); dots(t);
+  for (const [a, b, f] of SC) if (t >= C[a] && t < C[b] + (b === 'END' ? 1 : 0)) { x.save(); f(t, C[b]); x.restore(); }
+  if (t < C.j1 + .3) { x.globalAlpha = 1; x.drawImage(IM.logo, 72, 110, 300, 300 * IM.logo.height / IM.logo.width); } };
+window.ready = Promise.all([...Object.entries(window.IMGS).map(([k, s]) => new Promise((r, j) => { IM[k] = new Image(); IM[k].onload = r; IM[k].onerror = j; IM[k].src = s; })), ...[400, 600, 700].map(w => document.fonts.load(F(w, 60)))]);
+</script></body></html>
