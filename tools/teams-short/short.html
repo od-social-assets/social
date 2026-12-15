@@ -1,0 +1,75 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas><script>
+// OneDirectory, Teams campaign Short 3c: Teams, Outlook and the Microsoft Copilot app. Every element is a function of time t.
+// App names appear only as plain kit text chips: no Outlook or Copilot interface is drawn. Screens come from shots/.
+const C = window.CUES, W = 1080, H = 1920, cv = document.getElementById('c'), x = cv.getContext('2d');
+const INK = '#1E222D', MUT = '#6B7280', GREEN = '#09D34C', TILE = '#F6F7F9', LINE = '#EEF0F3';
+const IM = {}; const F = (w, s) => `${w} ${s}px Roboto`;
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const eo = t => 1 - Math.pow(1 - cl(t), 3), eb = t => { t = cl(t); const c = 1.4; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+function rr(X, Y, w, h, r) { x.beginPath(); x.roundRect(X, Y, w, h, r); }
+function bg(t) { // kit hero wash, drifting slightly
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  const g = (cx, cy, rx, ry, c) => { x.save(); x.translate(cx, cy); x.scale(rx, ry); const q = x.createRadialGradient(0, 0, 0, 0, 0, .7); q.addColorStop(0, `rgba(${c})`); q.addColorStop(1, `rgba(${c.split(',').slice(0, 3)},0)`); x.fillStyle = q; x.fillRect(-1, -1, 2, 2); x.restore(); };
+  g(30 * Math.sin(t * .5), 420, 900, 1000, '9,211,76,0.21'); g(W, 860 + 40 * Math.cos(t * .4), 840, 900, '0,150,255,0.22'); g(540, 620, 760, 700, '20,184,166,0.10');
+}
+function txt(s, X, Y, size, t0, t, o = {}) { // rises and fades in, fades out before o.out
+  if (t < t0) return; const p = eo((t - t0) / .3), q = o.out ? cl((o.out - t) / .14) : 1; if (q <= 0) return;
+  x.save(); x.globalAlpha = p * q; x.font = F(o.w || 700, size); x.textAlign = o.a || 'left'; x.textBaseline = 'alphabetic'; x.letterSpacing = (o.ls ?? -0.045) * size + 'px';
+  const k = o.slam ? lerp(1.35, 1, eb((t - t0) / .26)) : 1; x.translate(X, Y + (o.slam ? 0 : (1 - p) * size * .5)); x.scale(k, k); x.fillStyle = o.c || INK; x.fillText(s, 0, 0); x.restore();
+}
+function tick(cx, cy, s, p, c, lw) { p = cl(p); if (!p) return; const a = [cx - s * .5, cy], b = [cx - s * .14, cy + s * .36], d = [cx + s * .56, cy - s * .4], p1 = cl(p * 2), p2 = cl(p * 2 - 1);
+  x.save(); x.strokeStyle = c; x.lineWidth = lw; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(...a); x.lineTo(lerp(a[0], b[0], p1), lerp(a[1], b[1], p1)); if (p2) x.lineTo(lerp(b[0], d[0], p2), lerp(b[1], d[1], p2)); x.stroke(); x.restore(); }
+function tile(X, Y, w, h, a = 1, stroke = LINE, lw = 2, fill = TILE) { x.save(); x.globalAlpha = a; x.shadowColor = 'rgba(30,34,45,.10)'; x.shadowBlur = 40; x.shadowOffsetY = 14; rr(X, Y, w, h, 32); x.fillStyle = fill; x.fill(); x.shadowColor = 'transparent'; x.lineWidth = lw; x.strokeStyle = stroke; x.stroke(); x.restore(); }
+function shot(im, sx, sy, sw, sh, X, Y, w, r = 14, a = 1) { const h = w * sh / sw; x.save(); x.globalAlpha = a; rr(X, Y, w, h, r); x.clip(); x.imageSmoothingQuality = 'high'; x.drawImage(im, sx, sy, sw, sh, X, Y, w, h); x.restore(); return h; }
+const APPS = ['Microsoft Teams', 'Outlook', 'Microsoft Copilot app'], JOB = ['Find a colleague', 'Email them', 'And now you’re here'];
+const RY = [900, 1110, 1320], RH = 170;
+// scene 1: three apps, one after the other
+function s1(t, out) {
+  const at = [C.a1, C.a2, C.a3], k = t >= at[2] ? 2 : t >= at[1] ? 1 : 0, q = cl((out - t) / .14);
+  const A = [['You open', 'Teams.'], ['Then you switch', 'to Outlook.'], ['Then you’re in the', 'Copilot app.']][k], t0 = k ? at[k] : -1, o = k < 2 ? at[k + 1] : out;
+  txt(A[0], 68, 520, 112, t0, t, { out: o }); txt(A[1], 68, 641, 112, t0 + (k ? .12 : 0), t, { out: o, c: MUT });
+  // moving highlight
+  let hy = RY[0]; hy = lerp(hy, RY[1], eo((t - at[1]) / .35)); hy = lerp(hy, RY[2], eo((t - at[2]) / .35));
+  APPS.forEach((s, i) => { const on = i === k, seen = t >= at[i]; x.save(); x.globalAlpha = q; tile(72, RY[i], 880, RH, q); x.globalAlpha = q * (on ? 1 : .55); x.font = F(700, 50); x.letterSpacing = '-1px'; x.fillStyle = INK; x.textBaseline = 'middle'; x.fillText(s, 116, RY[i] + (seen ? 64 : RH / 2 + 2));
+    if (seen) { const p = eo((t - at[i]) / .3); x.globalAlpha *= p; x.font = F(400, 36); x.letterSpacing = '0px'; x.fillStyle = MUT; x.fillText(JOB[i], 116, RY[i] + 118); } x.restore(); });
+  x.save(); x.globalAlpha = q; x.lineWidth = 6; x.strokeStyle = GREEN; rr(72, hy, 880, RH, 32); x.stroke();
+  x.fillStyle = INK; x.translate(890, hy + RH - 44); x.beginPath(); const z = 1.9; [[0, 0], [0, 34], [9, 26], [15, 40], [21, 37], [15, 24], [27, 24]].forEach(([a, b], i) => i ? x.lineTo(a * z, b * z) : x.moveTo(0, 0)); x.closePath(); x.fill(); x.lineWidth = 4; x.strokeStyle = '#fff'; x.stroke(); x.restore();
+}
+// scene 2: the question
+function s2(t, out) {
+  txt('Three apps.', 68, 620, 150, C.b1, t, { out, slam: 1 }); txt('One question:', 68, 775, 150, C.b2, t, { out, c: MUT });
+  if (t > C.b2 + .3) { const p = eb((t - C.b2 - .3) / .35), q = cl((out - t) / .14); x.save(); x.globalAlpha = cl(p * 2) * q; tile(72, 900, 936, 190, cl(p * 2) * q, '#D5DAE1', 3, '#fff');
+    x.globalAlpha = cl(p * 2) * q; x.strokeStyle = MUT; x.lineWidth = 8; x.lineCap = 'round'; x.beginPath(); x.arc(146, 988, 28, 0, 7); x.stroke(); x.beginPath(); x.moveTo(167, 1009); x.lineTo(188, 1030); x.stroke();
+    const s = 'Who do I need?', n = Math.round(s.length * cl((t - C.b3) / .75)), u = s.slice(0, n); x.font = F(700, 92); x.letterSpacing = '-3px'; x.textBaseline = 'middle'; x.fillStyle = INK; x.fillText(u, 222, 998); const wd = x.measureText(u).width;
+    if (t < C.b3 || Math.floor(t * 2.5) % 2 === 0) { x.fillStyle = GREEN; x.fillRect(230 + wd, 950, 7, 92); } x.restore(); }
+}
+// scene 3: one app, shown in Teams
+function s3(t, out) {
+  const q = cl((out - t) / .14);
+  txt('One app.', 68, 500, 150, C.c1, t, { out, slam: 1 }); txt('Works in all three.', 68, 636, 112, C.c2, t, { out, c: MUT });
+  const p = eb((t - C.c1 - .1) / .5); if (t > C.c1 + .1) { const Y = lerp(1500, 760, p), a = cl(p * 2) * q; tile(48, Y, 984, 686, a); shot(IM.teams, 0, 0, 1278, 832, 72, Y + 24, 936, 12, a); x.save(); x.globalAlpha = a; x.font = F(600, 36); x.fillStyle = MUT; x.textAlign = 'left'; x.fillText('Shown in Microsoft Teams', 72, Y + 750); x.restore(); }
+}
+// scene 4: the three names, each ticked
+function s4(t, out) {
+  txt('OneDirectory works in', 72, 520, 52, C.d1 - .1, t, { out, w: 600, c: MUT, ls: -.02 });
+  ['Teams.', 'Outlook.', 'Microsoft', 'Copilot app.'].forEach((s, i) => { const t0 = [C.d1, C.d2, C.d3, C.d3 + .45][i], Y = [700, 900, 1100, 1250][i]; txt(s, 68, Y, 158, t0, t, { out, slam: 1 });
+    if (i !== 2 && t > t0) { const q = cl((out - t) / .14), p = eb((t - t0 - .12) / .3), y = Y - 54, X = 968; x.save(); x.globalAlpha = cl(p * 2) * q; x.beginPath(); x.arc(X, y, 46 * Math.max(p, 0), 0, 7); x.fillStyle = GREEN; x.fill(); tick(X, y, 40, (t - t0 - .25) / .25, '#fff', 10); x.restore(); } });
+}
+// scene 5: same directory; a real crop for an office, a department and a division
+function s5(t, out) {
+  const q = cl((out - t) / .14);
+  txt('Same directory.', 68, 430, 122, C.e1, t, { out, slam: 1 }); txt('In all three apps.', 68, 560, 112, C.e5, t, { out, c: MUT });
+  const row = (t0, Y, h, name, fn) => { if (t < t0 - .08) return; const p = eb((t - t0 + .08) / .35), a = cl(p * 2) * q, X = lerp(220, 48, p); tile(X, Y, 984, h, a); x.save(); x.globalAlpha = a; x.font = F(700, 46); x.letterSpacing = '-1px'; x.fillStyle = INK; x.textBaseline = 'middle'; x.fillText(name, X + 36, Y + h / 2); x.restore(); fn(X, Y, a); };
+  row(C.e2, 660, 292, 'Offices', (X, Y, a) => shot(IM.offices, 24, 200, 870, 286, X + 330, Y + 42, 630, 12, a));
+  row(C.e3, 984, 252, 'Departments', (X, Y, a) => shot(IM.teams, 76, 170, 575, 120, X + 330, Y + 60, 630, 12, a));
+  row(C.e4, 1268, 222, 'Divisions', (X, Y, a) => shot(IM.search, 34, 208, 350, 140, X + 480, Y + 24, 435, 12, a));
+  txt('Screens: OneDirectory in the browser and in Teams', 72, 1560, 34, C.e2 + .2, t, { out, w: 600, c: MUT, ls: -.01 });
+}
+function s6(t) { const p = eo((t - C.f1) / .4), k = lerp(1.03, 1, p); x.save(); x.globalAlpha = cl(p * 1.6); x.translate(W / 2, H / 2); x.scale(k, k); x.drawImage(IM.end, -W / 2, -H / 2, W, H); x.restore(); }
+const SC = [[0, 'b1', s1], ['b1', 'c1', s2], ['c1', 'd1', s3], ['d1', 'e1', s4], ['e1', 'f1', s5], ['f1', 'END', s6]];
+window.draw = t => { x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; bg(t);
+  for (const [a, b, f] of SC) { const ta = a === 0 ? 0 : C[a], tb = C[b]; if (t >= ta && t < tb + (b === 'END' ? 1 : 0)) { x.save(); f(t, tb); x.restore(); } }
+  if (t < C.f1) { x.globalAlpha = 1; x.drawImage(IM.logo, 72, 108, 300, 300 * IM.logo.height / IM.logo.width); } };
+window.ready = Promise.all([...Object.entries(window.IMGS).map(([k, s]) => new Promise((r, j) => { IM[k] = new Image(); IM[k].onload = r; IM[k].onerror = j; IM[k].src = s; })), ...[400, 600, 700].map(w => document.fonts.load(F(w, 60)))]);
+</script></body></html>
