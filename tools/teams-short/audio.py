@@ -37,5 +37,5 @@ fade = np.ones(N); n = int(1.6 * SR); fade[-n:] = np.linspace(1, 0, n) ** 1.5
 wav('music.wav', (music / np.abs(music).max() * .8) * fade[:, None]); wav('sfx.wav', sfx / np.abs(sfx).max() * .7 * fade[:, None])
 f = (f"[0:a]adelay={int(C['O']*1000)}:all=1,aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-2:LRA=7,aresample=48000,apad,atrim=0:{DUR},asplit[v][k];"
      "[1:a]volume=0.30[m];[m][k]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=260[md];[2:a]volume=0.32[s];"
-     f"[v][md][s]amix=inputs=3:normalize=0,alimiter=limit=0.85[x];[x]loudnorm=I=-14:TP=-1:LRA=9,aresample=48000,atrim=0:{DUR}[o]")
+     f"[v][md][s]amix=inputs=3:normalize=0,alimiter=limit=0.85[x];[x]loudnorm=I=-14:TP=-2:LRA=9,aresample=48000,atrim=0:{DUR}[o]")
 subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', WORK + '/vo.mp3', '-i', WORK + '/music.wav', '-i', WORK + '/sfx.wav', '-filter_complex', f, '-map', '[o]', WORK + '/mix.wav'], check=True)

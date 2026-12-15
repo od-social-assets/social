@@ -30,9 +30,9 @@ function s1(t, out) {
   const A = [['You open', 'Teams.'], ['Then you switch', 'to Outlook.'], ['Then you’re in the', 'Copilot app.']][k], t0 = k ? at[k] : -1, o = k < 2 ? at[k + 1] : out;
   txt(A[0], 68, 520, 112, t0, t, { out: o }); txt(A[1], 68, 641, 112, t0 + (k ? .12 : 0), t, { out: o, c: MUT });
   // moving highlight
-  let hy = RY[0]; hy = lerp(hy, RY[1], eo((t - at[1]) / .35)); hy = lerp(hy, RY[2], eo((t - at[2]) / .35));
-  APPS.forEach((s, i) => { const on = i === k, seen = t >= at[i]; x.save(); x.globalAlpha = q; tile(72, RY[i], 880, RH, q); x.globalAlpha = q * (on ? 1 : .55); x.font = F(700, 50); x.letterSpacing = '-1px'; x.fillStyle = INK; x.textBaseline = 'middle'; x.fillText(s, 116, RY[i] + (seen ? 64 : RH / 2 + 2));
-    if (seen) { const p = eo((t - at[i]) / .3); x.globalAlpha *= p; x.font = F(400, 36); x.letterSpacing = '0px'; x.fillStyle = MUT; x.fillText(JOB[i], 116, RY[i] + 118); } x.restore(); });
+  let hy = RY[0]; hy = lerp(hy, RY[1], eo((t - at[1] + .05) / .16)); hy = lerp(hy, RY[2], eo((t - at[2] + .05) / .16));
+  APPS.forEach((s, i) => { const on = i === k, seen = t >= at[i]; x.save(); x.globalAlpha = q; tile(72, RY[i], 880, RH, q); x.globalAlpha = q * (on ? 1 : .72); x.font = F(700, 50); x.letterSpacing = '-1px'; x.fillStyle = INK; x.textBaseline = 'middle'; x.fillText(s, 116, RY[i] + (seen ? 64 : RH / 2 + 2));
+    if (seen) { const p = eo((t - at[i]) / .3); x.globalAlpha *= p; x.font = F(400, 42); x.letterSpacing = '0px'; x.fillStyle = '#4B5563'; x.fillText(JOB[i], 116, RY[i] + 118); } x.restore(); });
   x.save(); x.globalAlpha = q; x.lineWidth = 6; x.strokeStyle = GREEN; rr(72, hy, 880, RH, 32); x.stroke();
   x.fillStyle = INK; x.translate(890, hy + RH - 44); x.beginPath(); const z = 1.9; [[0, 0], [0, 34], [9, 26], [15, 40], [21, 37], [15, 24], [27, 24]].forEach(([a, b], i) => i ? x.lineTo(a * z, b * z) : x.moveTo(0, 0)); x.closePath(); x.fill(); x.lineWidth = 4; x.strokeStyle = '#fff'; x.stroke(); x.restore();
 }
@@ -66,10 +66,10 @@ function s5(t, out) {
   row(C.e4, 1268, 222, 'Divisions', (X, Y, a) => shot(IM.search, 34, 208, 350, 140, X + 480, Y + 24, 435, 12, a));
   txt('Screens: OneDirectory in the browser and in Teams', 72, 1560, 34, C.e2 + .2, t, { out, w: 600, c: MUT, ls: -.01 });
 }
-function s6(t) { const p = eo((t - C.f1) / .4), k = lerp(1.03, 1, p); x.save(); x.globalAlpha = cl(p * 1.6); x.translate(W / 2, H / 2); x.scale(k, k); x.drawImage(IM.end, -W / 2, -H / 2, W, H); x.restore(); }
+function s6(t) { const p = eo((t - C.f1) / .4), k = 1; x.save(); x.globalAlpha = cl(.25 + p * 1.6); x.translate(W / 2, H / 2); x.scale(k, k); x.drawImage(IM.end, -W / 2, -H / 2, W, H); x.restore(); }
 const SC = [[0, 'b1', s1], ['b1', 'c1', s2], ['c1', 'd1', s3], ['d1', 'e1', s4], ['e1', 'f1', s5], ['f1', 'END', s6]];
 window.draw = t => { x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; bg(t);
   for (const [a, b, f] of SC) { const ta = a === 0 ? 0 : C[a], tb = C[b]; if (t >= ta && t < tb + (b === 'END' ? 1 : 0)) { x.save(); f(t, tb); x.restore(); } }
-  if (t < C.f1) { x.globalAlpha = 1; x.drawImage(IM.logo, 72, 108, 300, 300 * IM.logo.height / IM.logo.width); } };
+  if (t < C.f1 + .3) { x.globalAlpha = 1; x.drawImage(IM.logo, 72, 110, 300, 300 * IM.logo.height / IM.logo.width); } };
 window.ready = Promise.all([...Object.entries(window.IMGS).map(([k, s]) => new Promise((r, j) => { IM[k] = new Image(); IM[k].onload = r; IM[k].onerror = j; IM[k].src = s; })), ...[400, 600, 700].map(w => document.fonts.load(F(w, 60)))]);
 </script></body></html>
