@@ -30,7 +30,7 @@ s+=r.stamp(w,h)
 save('xl1',s,w,h,'Four staff lists. Which one is right?')
 # XL2
 s=head(w,h,'Spreadsheet or directory?',[('She left on Friday.',r.D),('The spreadsheet',r.MUTED),('didn’t notice.',r.MUTED)],104,lh=1.1)
-s+=r.text(72,622,'In OneDirectory, disable the account and she drops out.',34,400,r.BODY)
+s+=r.text(72,622,'Disable her Entra ID account and she’s out of OneDirectory.',34,400,r.BODY)
 x0,y0,W,rowh=48,676,984,92
 s+=r.rect(x0,y0,W,566,EDGE:='#D5DAE1',28)
 inner=r.rect(x0+2,y0+2,W-4,562,'#FFFFFF',0)
