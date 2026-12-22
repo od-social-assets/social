@@ -12,13 +12,13 @@ s+=r.text(72,500,'Where to look first',31,400,r.BODY)
 s+=r.text(72,634,'onedirectory.com',26,400,r.MUTED)
 x,y,W,H=640,88,568,544
 s+=r.card(x,y,W,H,32)
-rows=[('Missing from search','Search by name settings','Teams admin center'),
+rows=[('Missing from search','Hidden account','Microsoft 365 admin center'),
       ('Missing from the org chart','Manager field','Microsoft Entra ID'),
       ('You don’t have a name','Their office page','OneDirectory in Teams')]
 for i,(a,b,c) in enumerate(rows):
     yy=y+24+i*168
     s+=r.rect(x+24,yy,W-48,160,'#FFFFFF',20).replace('/>',' stroke="#EEF0F3" stroke-width="2"/>')
     s+=r.text(x+52,yy+44,a,26,500,r.MUTED)+r.text(x+52,yy+90,b,38,600,r.D,-.02)+r.text(x+52,yy+130,c,26,400,r.BODY)
-n='od-teams-newsletter-1-cover'
+n="od-teams-newsletter-1-cover-v2"
 Path(n+'.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><title>Can’t find them in Microsoft Teams? Where to look first.</title>{s}</svg>')
 subprocess.run(['rsvg-convert','-w','1920','-o',n+'.png',n+'.svg'],check=True)
